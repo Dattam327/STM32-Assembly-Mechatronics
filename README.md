@@ -1,7 +1,4 @@
 # STM32-Assembly-Mechatronics
-To make your GitHub look professional for the NVIDIA referral and other engineering recruiters, your README should focus on the technical implementation, the hardware-software interface, and the architectural constraints of the ARM Cortex-M4.
-
-Here is a high-impact README.md you can use for your STM32-Assembly-Mechatronics repository.
 
 ARM Cortex-M4 Embedded Systems Portfolio
 STM32F401RE | Low-Level Assembly Language Programming
