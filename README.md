@@ -1,64 +1,32 @@
-# STM32-Assembly-Mechatronics
+# STM32 Assembly Labs
 
-ARM Cortex-M4 Embedded Systems Portfolio
-STM32F401RE | Low-Level Assembly Language Programming
-This repository contains a series of low-level embedded projects developed as part of the Mechatronics curriculum at Texas A&M University. These projects focus on direct register manipulation, hardware-software interfacing, and real-time control logic using ARM Assembly Language.
+Bare-metal ARM Cortex-M4 assembly for the STM32F401RE (Nucleo-64), written for Texas A&M Mechatronics coursework. Each lab configures clocks and GPIO by writing registers directly, with no HAL or LL layer, to drive LEDs from timing loops and sensor inputs.
 
-Technical Core Competencies
-Register-Level Programming: Configuring MCU peripherals (RCC, GPIO, IDR, ODR) without abstraction layers (HAL/LL).
+## How it works
 
-Memory Mapping: Utilizing STM32F401RE datasheets to identify base addresses and offsets for peripheral control.
+All three programs follow the same pattern: set the port clock bit in `RCC_AHB1ENR` (`0x40023830`), set pin modes in `GPIOx_MODER`, then loop on `GPIOx_IDR` reads and `GPIOx_ODR` writes.
 
-Control Flow: Implementing conditional branching, subroutines, and link register (LR) management.
+| File | Inputs | Outputs | Logic |
+|---|---|---|---|
+| `src/lab3_led_toggle.s` | none | PA5, PA6, PA7 (330 Ω series resistors) | Toggle all three LEDs with a nested-loop software delay (`BL delay` / `BX LR`) |
+| `src/lab4_conditional_led.s` | PC0 (switch or photoresistor divider) | PC1, PC2 | PC0 low lights PC1, PC0 high lights PC2 |
+| `src/lab5_obstacle_detection.s` | PC0 left, PC1 right, PC2 rear IR sensors (active low) | PA5, PA6, PA7 | Mask each IDR bit, OR the matching LED bit into one pattern, write `ODR` once per pass |
 
-I/O Interfacing: Integrating mechanical switches, IR obstacle sensors, and photoresistors.
+Lab 5 builds the whole LED pattern in a register before a single `ODR` store, so all three indicators update together and one sensor never hides another.
 
-Project Breakdown
-[Lab 3] LED Sequence & Delay Routines
-Objective: Initialize GPIOA and implement a timed toggling sequence for external LEDs.
+## Results
 
-Key Feature: Implementation of a Nested-Loop Delay Function to create human-perceptible intervals without a system clock/timer.
+- Lab 3: visible on/off blink on three LEDs, period set by the `0x100000` delay count.
+- Lab 4: output LED follows the PC0 input level.
+- Lab 5: each of the three sensors lights its own LED, in any combination, from one polling loop.
 
-Hardware: PA5, PA6, PA7 outputs; 330Ω current-limiting resistors.
+## Build and run
 
-[Lab 4] Conditional Input Processing
-Objective: Develop a logic-gate equivalent in assembly to select active outputs based on external sensor state.
+Tools: Keil uVision (MDK-ARM), Nucleo-F401RE over its on-board ST-Link.
 
-Key Feature: Real-time polling of the Input Data Register (IDR) to detect voltage drops across a pull-up/pull-down resistor circuit.
+1. New uVision project, device `STM32F401RETx`. Let it add the CMSIS startup file (`startup_stm32f401xe.s`), which calls `__main`.
+2. Add one lab file from `src/` to the project. Each file defines its own `__main`, so build one at a time.
+3. Options for Target > Debug: select ST-Link Debugger.
+4. Build (F7), then Download (F8) and reset the board.
 
-Hardware: PC0 (Input), PC1/PC2 (LED Outputs), Photoresistor/Switch.
-
-[Lab 5] Multi-Sensor Obstacle Detection System
-Objective: Simulate an autonomous vehicle's safety system by monitoring three independent IR sensors simultaneously.
-
-Key Feature: Bitwise Masking and conditional branching to handle concurrent inputs (Left, Right, Rear) and trigger corresponding safety indicators (LEDs/Buzzers).
-
-Logic: Implemented a non-blocking state-check loop to ensure zero-latency response to environmental obstacles.
-
-Impact on Mechatronics
-These labs serve as the foundation for my work on the Virion Underwater Drone. Understanding the low-level execution of ARM instructions allows for:
-
-Optimization: Reducing clock-cycle overhead in time-critical control loops.
-
-Debugging: Analyzing hardware faults at the register level when high-level C code fails.
-
-Efficiency: Minimizing power consumption by directly managing peripheral clocks via the RCC_AHB1ENR register.
-
-Setup & Tools
-Microcontroller: STM32F401RE (Nucleo-64)
-
-IDE: Keil uVision MDK-ARM
-
-Language: ARMv7-M Assembly
-
-How to use this for your GitHub:
-Create a file named README.md in your main folder on your desktop.
-
-Paste the text above into it.
-
-Run these commands in Git Bash:
-
-Bash
-git add README.md
-git commit -m "Add professional README for Embedded Portfolio"
-git push origin main
+Pin wiring for each lab is in the table above.

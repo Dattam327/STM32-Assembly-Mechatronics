@@ -1,0 +1,22 @@
+# Keil uVision build output and per-user files
+Objects/
+Listings/
+*.o
+*.d
+*.axf
+*.hex
+*.map
+*.lst
+*.dep
+*.crf
+*.htm
+*.lnp
+*.uvguix.*
+*.uvoptx
+JLinkLog.txt
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
