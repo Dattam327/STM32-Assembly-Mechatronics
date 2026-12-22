@@ -30,3 +30,9 @@ Tools: Keil uVision (MDK-ARM), Nucleo-F401RE over its on-board ST-Link.
 4. Build (F7), then Download (F8) and reset the board.
 
 Pin wiring for each lab is in the table above.
+
+## Known limits
+
+- Every lab writes the whole `GPIOx_ODR` register. That is safe here because each lab owns its port, but on a shared port it would clear other outputs. Writing `GPIOx_BSRR` (set and reset bits) changes only the targeted pins.
+- The Lab 3 delay is a busy loop, so its period depends on clock speed and instruction timing. A SysTick or TIMx timer would make it exact and free the CPU.
+- Inputs are polled, not interrupt driven. EXTI interrupts would be the next step for sensors that must not be missed.
